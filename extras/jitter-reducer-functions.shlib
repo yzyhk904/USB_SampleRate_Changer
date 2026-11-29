@@ -2320,6 +2320,7 @@ function reduceWifiJitter ()
             # Reducing wifi jitter by suspend wifi optimizations
             settings put global wifi_suspend_optimizations_enabled 0 1>"/dev/null" 2>&1
             settings put secure adaptive_connectivity_enabled 0 1>"/dev/null" 2>&1
+            cmd wifi set-scan-throttling-enabled disabled 1>"/dev/null" 2>&1
             if [ "$restartFlag" = "Restart" ]; then
                 restartWifi
             fi
@@ -2329,6 +2330,7 @@ function reduceWifiJitter ()
             # Revert wifi jitter by suspend wifi optimizations
             settings delete global wifi_suspend_optimizations_enabled 1>"/dev/null" 2>&1
             settings delete secure adaptive_connectivity_enabled 1>"/dev/null" 2>&1
+            cmd wifi set-scan-throttling-enabled enabled 1>"/dev/null" 2>&1
             if [ "$restartFlag" = "Restart" ]; then
                 restartWifi
             fi
@@ -2347,6 +2349,12 @@ function reduceWifiJitter ()
                 echo "  Wifi adaptive connectivity: disabled"
             else
                 echo "  Wifi adaptive connectivity: enabled"
+            fi
+            val="`dumpsys wifi | grep -m 1 ^wifi_scan_throttle_enabled`" 1>"/dev/null" 2>&1
+            if [ -n "$val"  -a  "$val" = "wifi_scan_throttle_enabled=false" ]; then
+                echo "  Wifi scan throttling: disabled"
+            else
+                echo "  Wifi scan throttling: enabled"
             fi
         fi
 
