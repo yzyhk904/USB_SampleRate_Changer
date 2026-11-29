@@ -1,22 +1,26 @@
 #!/system/bin/sh
 
-#  Items                                             Stop_Band_Attenuation   Half_Filter_Length     Cut_Off_Percent or Stop_Band_Cheat (% of Nyquist freq.)
+#  Items                                             Stop_Band_Attenuation   Half_Filter_Length     Cut_Off_Percent or Stop_Band_Edge (% of Nyquist freq.)
 # -- AOSP standard parameters --
 #   DYN_LOW_QUALITY(5):                               80dB                              8                          100
 #   DYN_MEDIUM_QUALITY(6):                          84dB                            16                          100
 #   AOSP default (>=48kHz):                             90dB                            32                          100   (options: --bypass)
-#   DYN_HIGH_QUALITY(7):                              98dB                             32                         100
+#   DYN_HIGH_QUALITY(7):                              98dB                            32                          100
 #
 #  -- Recommended parameters --
-#   This script's old default (for old Androids):    159dB                          480                            92
-#   For low perf Android 12+ (in general):         165dB                          360                          104   (options: --bypass --cheat)
-#   For Android 12+ (in general; new default):   179dB                          408                            99   (options:  --cheat)
-#   For bit perfect when 1:1 ratio:                     194dB                          520                          100
+#   For old Android  (in general):                       159dB                          480                            92   (for avoiding a bug around Nyquist freq.)
+#   For low perf. Android 12+ (in general):         179dB                          408                            99   (options:  --cheat; stop band edge)
+#   For Android 12+ (in general):                       194dB                          520                            98   (options:  --cheat; stop band edge)
+#   For Android 12+ 
+#       (for cheapie DACs and BT LDAC):              194dB                          520                            83   (cut-off at 19.92kHz for 48kHz audio tracks)
 #
 #  -- My mock series --
-#   Mock DAC-A over-sampling:                        150dB                            48                          109   (options: --bypass --cheat)
-#   Mock DAC-B over-sampling:                        118dB                            40                            96
-#   Mock mastering filter:                                 159dB                           240                            99   (options: --cheat)
+#   Mock DAC-A over-sampling:                        150dB                            80                            109   (options: --bypass --cheat; stop band edge)
+#       emulating AKM AK4191EQ
+#   Mock DAC-B over-sampling:                        120dB                            80                              97
+#       emulating ESS ES9039PRO
+#   Mock mastering filter:                                 159dB                           240                             99   (options: --cheat; stop band edge)
+#       emulating mastering tool iZotope (No-Alias)
 #
 
 if [ $# -ge 1 ]; then

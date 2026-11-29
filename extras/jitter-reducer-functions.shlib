@@ -1257,7 +1257,7 @@ function getSocModelName()
                 echo "$modelName"
                 return 0
                 ;;
-            zuma* )
+            zuma* | laguna* | malibu* )
                 echo "gs301"
                 return 0
                 ;;
@@ -1488,13 +1488,13 @@ function getSchedulerValues()
                                 echo "133 0 36 516 0"
                                 ;;
                             sdm* | msm* | sd* | exynos* )
-                                echo "151 0 38 517 0"
+                                echo "150 0 38 517 0"
                                 ;;
                             mt685[0-3] )
-                                echo "151 0 36 516 0"
+                                echo "151 0 36 524 0"
                                 ;;
                             mt68* )
-                                echo "151 0 36 520 0"
+                                echo "151 0 36 528 0"
                                 ;;
                             mt67[7-9]? )
                                 echo "139 0 36 516 0"
@@ -1874,7 +1874,7 @@ function reduceIoJitter()
                                         echo '6903168' >"/sys/block/$i/queue/iosched/prio_aging_expire"
                                         ;;
                                     gs* )
-                                        echo '6903168' >"/sys/block/$i/queue/iosched/prio_aging_expire"
+                                        echo '6903172' >"/sys/block/$i/queue/iosched/prio_aging_expire"
                                         ;;
                                     * )
                                         echo '6903152' >"/sys/block/$i/queue/iosched/prio_aging_expire"

@@ -1,6 +1,6 @@
 #!/system/bin/sh
 #
-# Version: 3.0.11
+# Version: 3.1.0
 #     by zyhk
 
 MYDIR="${0%/*}"
@@ -235,8 +235,8 @@ if [ -r "$MYDIR/.config" ]; then
 fi
 
 if [ -z "$PolicyFile"  -o  "$PolicyFile" = "N/A" ]; then
-    # Very recent devices, e.g., Pixel 9 series
-    echo "Recent AIDL only devices are not supported!" 1>&2 
+    # Pixel 7 series and later devices which don't have "audio_policy_configuration.xml" file cannot be supported
+    echo "Pixel 7 and later devices are not supported!" 1>&2 
     exit 1
 else
     overlayTarget="$PolicyFile"

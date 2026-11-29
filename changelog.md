@@ -1,5 +1,8 @@
 ## Change logs
 
+# v3.1.0
+* Added AIDL preliminary support except Pixel 7 series and later which don't have "audio_policy_configuration.xml"
+
 # v3.0.11
 # Fixed a USB phone call bug when using a USB HAL audio driver
 

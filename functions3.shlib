@@ -171,9 +171,11 @@ function removeGenFile()
 # Does this device support the 7.0 audio policy configuration
 function IsSeventhAudio()
 {
-    # Busybox cannot execute "/vendor/lib{,64}" expansion properly unlike mksh, so manually expanded
-    if [ -z "`ls /vendor/lib64/android.hardware.audio@7.?.so 2>/dev/null`"  -a  -z "`ls /vendor/lib/android.hardware.audio@7.?.so 2>/dev/null`" ] && \
+    if [ -e "/vendor/lib64/hw/libaudioaidlcommon.so" ]; then
+        return 0
+    elif [ -z "`ls /vendor/lib64/android.hardware.audio@7.?.so 2>/dev/null`"  -a  -z "`ls /vendor/lib/android.hardware.audio@7.?.so 2>/dev/null`" ] && \
        [ -z "`ls /system/lib64/android.hardware.audio@7.?.so 2>/dev/null`"  -a  -z "`ls /system/lib/android.hardware.audio@7.?.so 2>/dev/null`" ]; then
+        # Busybox cannot execute "/vendor/lib{,64}" expansion properly unlike mksh, so manually expanded
         return 1
     elif [ "`getprop ro.build.product`" = "jfltexx" ]; then
         # Galaxy S4 has a bug for the 7.0 audio policy configuration
@@ -183,13 +185,57 @@ function IsSeventhAudio()
     fi
 }
 
+# Search function for AIDL audio hals loading an audio_policy_configuration.xml file except Pixel 7 series and later
+# Note "audio_policy_configuration_sec.xml" of OneUI (Galaxy) cannot be supported, but custom ROMs for Galaxy 
+#   having "audio_policy_configuration.xml" are supported.
+
+function getPolicyFileForAIDL()
+{
+    local sku="`getprop ro.boot.product.vendor.sku`"
+    local x="audio_policy_configuration.xml"
+    local i
+    
+    if [ "`getprop ro.bluetooth.a2dp_offload.supported`" = "true" ]; then
+        if [ "`getprop persist.bluetooth.bluetooth_audio_hal.disabled`" = "true"  -a  "`getprop persist.bluetooth.a2dp_offload.disabled`" = "true" ]; then
+            x="audio_policy_configuration_bluetooth_legacy_hal.xml"
+        elif [ "`getprop persist.bluetooth.a2dp_offload.disabled`" = "true" ]; then
+            x="audio_policy_configuration_a2dp_offload_disabled.xml"
+        elif [ "`getprop ro.bluetooth.leaudio_offload.supported`" = "true"  -a  "`getprop persist.bluetooth.leaudio_offload.disabled`" = "true" ]; then
+            x="audio_policy_configuration_le_offload_disabled.xml"
+        fi
+    elif [  "`getprop persist.bluetooth.bluetooth_audio_hal.disabled`" = "true" ]; then
+        x="audio_policy_configuration_bluetooth_legacy_hal.xml"
+    fi
+    
+    if [ -z "$sku" ]; then
+        for i in "/odm/etc" "/vendor/etc" "/system/etc"; do
+            if [ -r "${i}/${x}" ]; then
+                echo "${i}/${x}"
+                exit 0
+            fi
+        done
+    else
+        for i in "/odm/etc/audio/sku_${sku}" "/odm/etc" "/vendor/etc/audio/sku_${sku}" "/vendor/etc" "/system/etc"; do
+            if [ -r "${i}/${x}" ]; then
+                echo "${i}/${x}"
+                exit 0
+            fi
+        done
+    fi
+}
+
 # Get the active audio policy configuration fille from the audioserever
 function getActivePolicyFile()
 {
-    dumpsys media.audio_policy | awk ' 
+    local tmp="`dumpsys media.audio_policy | awk ' 
         /^ Config source: / {
             print $3
-        }' 
+        }'`"
+    
+    if [ "$tmp" = "AIDL" ]; then
+        tmp="`getPolicyFileForAIDL`"
+    fi
+    echo "$tmp"
 }
 
 # Extract the file name of an audio_policy_volumes.xml
@@ -220,7 +266,7 @@ function makeConfigFile()
         local policyFile="`getActivePolicyFile`"
         local volumeFile=""
         local defaultVolumeFile=""
-        if [ -z "$policyFile"  -o  ! -r "$policyFile" ]; then
+        if [ -z "$policyFile"  -o  "$policyFile" = "AIDL"  -o  ! -r "$policyFile" ]; then
             policyFile="N/A"
         else
             volumeFile="`getVolumeFile \"$policyFile\"`"
